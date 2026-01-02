@@ -1,20 +1,20 @@
-<div align="center">
-<img width="1200" height="475" alt="GHBanner" src="https://github.com/user-attachments/assets/0aa67016-6eaf-458a-adb2-6e31a0763ed6" />
-</div>
+# SoberTrack Pro - Инструкция по запуску
 
-# Run and deploy your AI Studio app
+Приложение построено на базе React и Vite. Браузеры не могут запускать `.tsx` файлы напрямую с диска, поэтому требуется запуск через локальный сервер.
 
-This contains everything you need to run your app locally.
+## Как запустить приложение на компьютере:
 
-View your app in AI Studio: https://ai.studio/apps/drive/19panegJkRjgyi1KkYPBzb8yNtFby3iHj
+1. **Установите Node.js** (если еще не установлен) с сайта [nodejs.org](https://nodejs.org/).
+2. **Откройте терминал** в папке с проектом.
+3. **Установите зависимости**, выполнив команду:
+   ```bash
+   npm install
+   ```
+4. **Запустите сервер разработки**:
+   ```bash
+   npm run dev
+   ```
+5. **Откройте приложение**: в терминале появится ссылка (обычно `http://localhost:5173`). Перейдите по ней в браузере.
 
-## Run Locally
-
-**Prerequisites:**  Node.js
-
-
-1. Install dependencies:
-   `npm install`
-2. Set the `GEMINI_API_KEY` in [.env.local](.env.local) to your Gemini API key
-3. Run the app:
-   `npm run dev`
+## Почему не работает просто "открыть файл"?
+Современные веб-технологии (ES-модули и TypeScript) требуют обработки перед запуском. Кроме того, браузеры запрещают загрузку файлов друг в друга (CORS) при использовании протокола `file://`. Использование локального сервера (Vite) решает обе эти проблемы.

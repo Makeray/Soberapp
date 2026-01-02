@@ -1,24 +1,31 @@
 
 import { GoogleGenAI } from "@google/genai";
-import { DayLog, LogStatus } from "./types";
-
-// Always use the API key directly from process.env.API_KEY as per GenAI guidelines
-const ai = new GoogleGenAI({ apiKey: process.env.API_KEY });
+import { DayLog, LogStatus } from "./types.ts";
 
 export async function getSobrietyInsights(logs: DayLog[]) {
+  const ai = new GoogleGenAI({ apiKey: process.env.API_KEY });
+  
   const soberCount = logs.filter(l => l.status === LogStatus.SOBER).length;
   const drankCount = logs.filter(l => l.status === LogStatus.DRANK).length;
-  
-  const summary = `Stats: Sober days: ${soberCount}, Drinking days: ${drankCount}. History: ${logs.slice(-30).map(l => `${l.date}: ${l.status}`).join(', ')}`;
+  const total = soberCount + drankCount;
+  const ratio = total > 0 ? Math.round((soberCount / total) * 100) : 0;
 
-  const response = await ai.models.generateContent({
-    model: "gemini-3-flash-preview",
-    contents: `Analyze this alcohol consumption pattern and provide a supportive, medical-science based insight (max 3 sentences). Be encouraging and non-judgmental. ${summary}`,
-    config: {
-      temperature: 0.7,
-      topP: 0.9,
-    },
-  });
+  const prompt = `Пользователь ведет трекер алкоголя. 
+  Данные: Всего дней отмечено: ${total}, Трезвых дней: ${soberCount}, Срывов: ${drankCount}, Процент трезвости: ${ratio}%.
+  Дай один короткий, научно обоснованный медицинский факт или совет (максимум 2-3 предложения), основываясь на этой статистике. Будь краток и профессионален.`;
 
-  return response.text || "Keep focusing on your health goals! Every sober day is a win.";
+  try {
+    const response = await ai.models.generateContent({
+      model: "gemini-3-flash-preview",
+      contents: prompt,
+      config: {
+        temperature: 0.5,
+      },
+    });
+
+    return response.text || "Продолжайте фиксировать данные для более глубокого анализа.";
+  } catch (error) {
+    console.error("AI Insight error:", error);
+    return "Старайтесь придерживаться выбранного пути. Стабильность — залог успеха.";
+  }
 }

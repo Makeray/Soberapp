@@ -1,8 +1,7 @@
 
 export enum ViewMode {
   MONTH = 'MONTH',
-  YEAR = 'YEAR',
-  STATS = 'STATS'
+  YEAR = 'YEAR'
 }
 
 export enum LogStatus {
