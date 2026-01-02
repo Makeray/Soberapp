@@ -1,0 +1,5 @@
+{
+  "name": "SoberTrack Pro",
+  "description": "A high-end alcohol tracking application with dark mode, interactive calendars (week, month, year views), and AI-powered sobriety insights using Gemini.",
+  "requestFramePermissions": []
+}
