@@ -8,8 +8,8 @@
 <link rel="icon" href="icon-192.png">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#000;--surface:#1c1c1e;--surface2:#2c2c2e;--text:#fff;--text2:#aaa;--muted:#666;--border:#2c2c2e;--menu:#2c2c2e;--menu-border:#3a3a3c;--sober:#fff;--sober-text:#000;--drank:#3a3a3c}
-[data-theme=light]{--bg:#f2f2f2;--surface:#fff;--surface2:#f2f2f7;--text:#000;--text2:#666;--muted:#aaa;--border:#e5e5ea;--menu:#fff;--menu-border:#d9d9de;--sober:#111;--sober-text:#fff;--drank:#d9d9de}
+:root{--bg:#000;--surface:#1c1c1e;--surface2:#2c2c2e;--text:#fff;--text2:#aaa;--muted:#666;--border:#2c2c2e;--menu:#2c2c2e;--menu-border:#3a3a3c;--sober:#32d74b;--sober-text:#000;--drank:#ff453a;--small:#ff9f0a}
+[data-theme=light]{--bg:#f2f2f2;--surface:#fff;--surface2:#f2f2f7;--text:#000;--text2:#666;--muted:#aaa;--border:#e5e5ea;--menu:#fff;--menu-border:#d9d9de;--sober:#28b840;--sober-text:#fff;--drank:#e03126;--small:#f08c00}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;font-family:Inter,sans-serif;border:none;outline:none}
 body{background:var(--bg);color:var(--text);margin:0;display:flex;justify-content:center;transition:background .3s}
 .wrap{width:100%;max-width:600px;padding:16px 16px 60px;position:relative}
@@ -34,7 +34,8 @@ h1{font-size:24px;font-weight:800;margin:0;letter-spacing:-.5px}
 .day{aspect-ratio:1;border-radius:12px;background:var(--surface2);color:var(--text2);display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:600;cursor:pointer;transition:transform .12s,background .2s,color .2s;user-select:none}
 .day:active{transform:scale(.93)}
 .day.sober{background:var(--sober);color:var(--sober-text)}
-.day.drank{background:var(--drank);color:var(--muted);text-decoration:line-through}
+.day.drank{background:var(--drank);color:#fff}
+.day.small{background:var(--small);color:#000}
 .day.today{outline:2px solid var(--text2);outline-offset:-2px}
 .day.empty{background:none;cursor:default}
 .day.future{opacity:.35;cursor:default}
@@ -44,6 +45,7 @@ h1{font-size:24px;font-weight:800;margin:0;letter-spacing:-.5px}
 .heat i{width:11px;height:11px;border-radius:3px;background:var(--surface2)}
 .heat i.sober{background:var(--sober)}
 .heat i.drank{background:var(--drank)}
+.heat i.small{background:var(--small)}
 .hint{text-align:center;color:var(--muted);font-size:13px;margin-top:8px}
 #settings-menu{display:none;position:absolute;top:70px;right:16px;background:var(--menu);border:1px solid var(--menu-border);border-radius:18px;padding:8px;width:280px;z-index:500}
 @keyframes modalIn{from{opacity:0;transform:scale(.96) translateY(8px)}to{opacity:1;transform:none}}
@@ -68,7 +70,7 @@ h1{font-size:24px;font-weight:800;margin:0;letter-spacing:-.5px}
     <div class="tab" id="tab-year" onclick="setView('year')">Год</div>
   </div>
   <div id="view"></div>
-  <div class="hint">Тап по дню: трезвый → пил → пусто</div>
+  <div class="hint">Тап по дню: трезвый → чуть-чуть → пил → пусто</div>
 </div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
@@ -82,13 +84,13 @@ function save(){localStorage.setItem('sober_track_logs',JSON.stringify(logs));ma
 function toggle(ds){
   if(ds>todayStr)return;
   const cur=status(ds);
-  const next=!cur||cur==='UNLOGGED'?'SOBER':cur==='SOBER'?'DRANK':'UNLOGGED';
+  const next=!cur||cur==='UNLOGGED'?'SOBER':cur==='SOBER'?'SMALL':cur==='SMALL'?'DRANK':'UNLOGGED';
   if(next==='UNLOGGED')delete logs[ds];else logs[ds]={date:ds,status:next};
   save();render();
 }
 function stats(){
   let sober=0,drank=0;
-  Object.values(logs).forEach(l=>{if(l.status==='SOBER')sober++;if(l.status==='DRANK')drank++});
+  Object.values(logs).forEach(l=>{if(l.status==='SOBER')sober++;if(l.status==='DRANK'||l.status==='SMALL')drank++});
   // current streak: count back from today; unmarked today doesn't break it
   let cur=0;const d=new Date();
   if(status(fmt(d))!=='SOBER')d.setDate(d.getDate()-1);
@@ -99,7 +101,7 @@ function stats(){
   dates.forEach(ds=>{const t=new Date(ds+'T12:00');run=(prev&&(t-prev)===86400000)?run+1:1;best=Math.max(best,run);prev=t});
   const now=new Date(),y=now.getFullYear();
   let ys=0,yd=0;
-  Object.entries(logs).forEach(([ds,l])=>{if(ds.startsWith(y+'-')){if(l.status==='SOBER')ys++;if(l.status==='DRANK')yd++}});
+  Object.entries(logs).forEach(([ds,l])=>{if(ds.startsWith(y+'-')){if(l.status==='SOBER')ys++;if(l.status==='DRANK'||l.status==='SMALL')yd++}});
   const pct=(ys+yd)?Math.round(ys/(ys+yd)*100):0;
   return{cur,best,sober,pct};
 }
@@ -118,13 +120,13 @@ function renderMonth(){
   for(let i=0;i<lead;i++)cells+='<div class="day empty"></div>';
   for(let day=1;day<=days;day++){
     const ds=fmt(new Date(y,m,day)),st=status(ds);
-    cells+=`<div class="day ${st==='SOBER'?'sober':st==='DRANK'?'drank':''} ${ds===todayStr?'today':''} ${ds>todayStr?'future':''}" onclick="toggle('${ds}')">${day}</div>`;
+    cells+=`<div class="day ${st==='SOBER'?'sober':st==='DRANK'?'drank':st==='SMALL'?'small':''} ${ds===todayStr?'today':''} ${ds>todayStr?'future':''}" onclick="toggle('${ds}')">${day}</div>`;
   }
   document.getElementById('view').innerHTML=`<div class="card">
     <div class="month-head"><button class="nav" onclick="moveMonth(-1)">‹</button><b>${MONTHS[m]} ${y}</b><button class="nav" onclick="moveMonth(1)">›</button></div>
     <div class="dow"><div>Пн</div><div>Вт</div><div>Ср</div><div>Чт</div><div>Пт</div><div>Сб</div><div>Вс</div></div>
     <div class="grid">${cells}</div>
-    <div class="legend"><span><i style="background:var(--sober)"></i>Трезвый</span><span><i style="background:var(--drank)"></i>Пил</span><span><i style="background:var(--surface2)"></i>Не отмечен</span></div>
+    <div class="legend"><span><i style="background:var(--sober)"></i>Трезвый</span><span><i style="background:var(--small)"></i>Чуть-чуть</span><span><i style="background:var(--drank)"></i>Пил</span></div>
   </div>`;
 }
 function renderYear(){
@@ -133,10 +135,10 @@ function renderYear(){
   for(let i=0;i<lead;i++)cells+='<i style="background:none"></i>';
   for(let d=new Date(y,0,1);d.getFullYear()===y;d.setDate(d.getDate()+1)){
     const ds=fmt(d),st=status(ds);
-    cells+=`<i class="${st==='SOBER'?'sober':st==='DRANK'?'drank':''}" title="${ds}"></i>`;
+    cells+=`<i class="${st==='SOBER'?'sober':st==='DRANK'?'drank':st==='SMALL'?'small':''}" title="${ds}"></i>`;
   }
   document.getElementById('view').innerHTML=`<div class="card"><div class="month-head"><b>${y}</b></div><div class="heat">${cells}</div>
-  <div class="legend"><span><i style="background:var(--sober)"></i>Трезвый</span><span><i style="background:var(--drank)"></i>Пил</span></div></div>`;
+  <div class="legend"><span><i style="background:var(--sober)"></i>Трезвый</span><span><i style="background:var(--small)"></i>Чуть-чуть</span><span><i style="background:var(--drank)"></i>Пил</span></div></div>`;
 }
 function render(){renderStats();view==='month'?renderMonth():renderYear()}
 function setView(v){view=v;document.getElementById('tab-month').classList.toggle('active',v==='month');document.getElementById('tab-year').classList.toggle('active',v==='year');render()}
